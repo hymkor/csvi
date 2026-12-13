@@ -105,7 +105,7 @@ func (app *Application) cmdSave() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	io.WriteString(app.out, ansi.YELLOW+"\rReading all data... "+ansi.ERASE_SCRN_AFTER)
+	io.WriteString(app.out, app.Theme().Message+"\rReading all data... "+ansi.ERASE_SCRN_AFTER)
 	end := animation.Dots.Progress(app.out)
 	wg.Wait()
 	end()
