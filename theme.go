@@ -49,14 +49,14 @@ func (theme *Theme) Revert() *Theme {
 
 var DefaultTheme = &Theme{
 	Body: &colorStyle{
-		Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;39m", Rev: "\x1B[40;37m"},
-		Even:   colorSet{On: "\x1B[48;5;235;39m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;39m"},
-		Odd:    colorSet{On: "\x1B[49;39m", Off: "\x1B[22m"},
+		Cursor: colorSet{On: "\x1B[107;30m", Off: "\x1B[49;39m", Rev: "\x1B[40;37m"},
+		Even:   colorSet{On: "\x1B[48;5;235;39m", Off: "\x1B[49m", Rev: "\x1B[48;5;252;39m"},
+		Odd:    colorSet{On: "\x1B[49;39m", Off: ""},
 	},
 	Head: &colorStyle{
-		Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;36m", Rev: "\x1B[40;36m"},
-		Even:   colorSet{On: "\x1B[48;5;235;36m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;36m"},
-		Odd:    colorSet{On: "\x1B[49;36m", Off: "\x1B[22m"},
+		Cursor: colorSet{On: "\x1B[107;30m", Off: "\x1B[49;36m", Rev: "\x1B[40;36m"},
+		Even:   colorSet{On: "\x1B[48;5;235;36m", Off: "\x1B[49m", Rev: "\x1B[48;5;252;36m"},
+		Odd:    colorSet{On: "\x1B[49;36m", Off: ""},
 	},
 	Message: ansi.YELLOW,
 }
