@@ -53,11 +53,23 @@ func (v *colorStyle) Revert() {
 
 var bodyColorStyle = colorStyle{
 	Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;39m", Rev: "\x1B[40;37m"},
+	Even:   colorSet{On: "\x1B[48;5;235;39m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;39m"},
+	Odd:    colorSet{On: "\x1B[49;39m", Off: "\x1B[22m"},
+}
+
+var headColorStyle = colorStyle{
+	Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;36m", Rev: "\x1B[40;36m"},
+	Even:   colorSet{On: "\x1B[48;5;235;36m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;36m"},
+	Odd:    colorSet{On: "\x1B[49;36m", Off: "\x1B[22m"},
+}
+
+var bodyBoldColorStyle = colorStyle{
+	Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;39m", Rev: "\x1B[40;37m"},
 	Even:   colorSet{On: "\x1B[48;5;235;39;1m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;39m"},
 	Odd:    colorSet{On: "\x1B[49;39;1m", Off: "\x1B[22m"},
 }
 
-var headColorStyle = colorStyle{
+var headBoldColorStyle = colorStyle{
 	Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;36m", Rev: "\x1B[40;36m"},
 	Even:   colorSet{On: "\x1B[48;5;235;36;1m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;36m"},
 	Odd:    colorSet{On: "\x1B[49;36;1m", Off: "\x1B[22m"},
@@ -78,6 +90,11 @@ func MonoChrome() {
 	bodyColorStyle = monoChromeStyle
 	headColorStyle = monoChromeStyle
 	ansi.YELLOW = ""
+}
+
+func Bold() {
+	bodyColorStyle = bodyBoldColorStyle
+	headColorStyle = headBoldColorStyle
 }
 
 var replaceTable = strings.NewReplacer(
@@ -148,7 +165,8 @@ func (style lineStyle) drawLine(
 		}
 		text = replaceTable.Replace(text)
 		if i > 0 && style.sep != "" {
-			io.WriteString(out, "\x1B[30;1m")
+			io.WriteString(out, "\x1B[30m")
+			// io.WriteString(out, "\x1B[30;1m")
 			io.WriteString(out, style.sep)
 			if reverse {
 				io.WriteString(out, style.Odd.On)

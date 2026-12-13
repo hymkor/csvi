@@ -92,6 +92,8 @@ func (f *Options) mode() (*uncsv.Mode, error) {
 func (f *Options) setGlobalColor() {
 	if f.ReverseVideo || csvi.IsRevertVideoWithEnv() {
 		csvi.RevertColor()
+	} else if f.Bold {
+		csvi.Bold()
 	} else if noColor := os.Getenv("NO_COLOR"); len(noColor) > 0 {
 		csvi.MonoChrome()
 	}
