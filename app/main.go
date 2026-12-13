@@ -89,11 +89,13 @@ func (f *Options) mode() (*uncsv.Mode, error) {
 	return mode, nil
 }
 
-func (f *Options) setGlobalColor() {
+func (f *Options) setGlobalColor(cfg *csvi.Config) {
 	if f.ReverseVideo || csvi.IsRevertVideoWithEnv() {
-		csvi.RevertColor()
+		cfg.RevertColor()
+	} else if f.Bold {
+		cfg.Bold()
 	} else if noColor := os.Getenv("NO_COLOR"); len(noColor) > 0 {
-		csvi.MonoChrome()
+		cfg.MonoChrome()
 	}
 }
 
@@ -128,8 +130,6 @@ func (f *Options) Run() error {
 	if disable != nil {
 		defer disable()
 	}
-	f.setGlobalColor()
-
 	return f.RunInOut(f.dataSourceAndTtyOut())
 }
 
@@ -184,8 +184,7 @@ func (f *Options) RunInOut(dataSource io.Reader, ttyOut io.Writer) error {
 	if f.ExtEditor != "" {
 		extEditor = f.callExtEditor
 	}
-
-	_, err = csvi.Config{
+	cfg := &csvi.Config{
 		Mode:          mode,
 		Pilot:         f.pilot(),
 		CellWidth:     cw,
@@ -197,7 +196,8 @@ func (f *Options) RunInOut(dataSource io.Reader, ttyOut io.Writer) error {
 		OutputSep:     f.OutputSep,
 		SavePath:      f.SavePath,
 		ExtEditor:     extEditor,
-	}.Edit(dataSource, ttyOut)
-
+	}
+	f.setGlobalColor(cfg)
+	_, err = cfg.Edit(dataSource, ttyOut)
 	return err
 }

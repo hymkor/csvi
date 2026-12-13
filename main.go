@@ -27,57 +27,17 @@ import (
 	"github.com/hymkor/csvi/internal/nonblock"
 )
 
-type colorSet struct {
-	On  string
-	Off string
-	Rev string
+func (cfg *Config) RevertColor() {
+	theme := cfg.Theme()
+	cfg.SetTheme(theme.Revert())
 }
 
-func (c *colorSet) Revert() {
-	if c.Rev != "" {
-		tmp := c.On
-		c.On = c.Rev
-		c.Rev = tmp
-	}
+func (cfg *Config) MonoChrome() {
+	cfg.SetTheme(MonoTheme)
 }
 
-type colorStyle struct {
-	Cursor, Even, Odd colorSet
-}
-
-func (v *colorStyle) Revert() {
-	v.Cursor.Revert()
-	v.Even.Revert()
-	v.Odd.Revert()
-}
-
-var bodyColorStyle = colorStyle{
-	Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;39m", Rev: "\x1B[40;37m"},
-	Even:   colorSet{On: "\x1B[48;5;235;39;1m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;39m"},
-	Odd:    colorSet{On: "\x1B[49;39;1m", Off: "\x1B[22m"},
-}
-
-var headColorStyle = colorStyle{
-	Cursor: colorSet{On: "\x1B[107;30;22m", Off: "\x1B[49;36m", Rev: "\x1B[40;36m"},
-	Even:   colorSet{On: "\x1B[48;5;235;36;1m", Off: "\x1B[22;49m", Rev: "\x1B[48;5;252;36m"},
-	Odd:    colorSet{On: "\x1B[49;36;1m", Off: "\x1B[22m"},
-}
-
-var monoChromeStyle = colorStyle{
-	Cursor: colorSet{On: "\x1B[7m", Off: "\x1B[0m"},
-	Even:   colorSet{On: "\x1B[0m", Off: "\x1B[0m"},
-	Odd:    colorSet{On: "\x1B[0m", Off: "\x1B[0m"},
-}
-
-func RevertColor() {
-	bodyColorStyle.Revert()
-	headColorStyle.Revert()
-}
-
-func MonoChrome() {
-	bodyColorStyle = monoChromeStyle
-	headColorStyle = monoChromeStyle
-	ansi.YELLOW = ""
+func (cfg *Config) Bold() {
+	cfg.SetTheme(BoldTheme)
 }
 
 var replaceTable = strings.NewReplacer(
@@ -148,7 +108,8 @@ func (style lineStyle) drawLine(
 		}
 		text = replaceTable.Replace(text)
 		if i > 0 && style.sep != "" {
-			io.WriteString(out, "\x1B[30;1m")
+			io.WriteString(out, "\x1B[30m")
+			// io.WriteString(out, "\x1B[30;1m")
 			io.WriteString(out, style.sep)
 			if reverse {
 				io.WriteString(out, style.Odd.On)
@@ -316,7 +277,7 @@ func (app *Application) draw() int {
 			cellWidth:    cellWidth,
 			screenWidth:  app.screenWidth - 1,
 			screenHeight: h,
-			colorStyle:   &headColorStyle,
+			colorStyle:   app.Theme().Head,
 			sep:          app.OutputSep,
 		}.drawPage(enum, app.cursorCol-app.startCol, app.cursorRow.lnum, app.headCache, app.out)
 	}
@@ -339,12 +300,12 @@ func (app *Application) draw() int {
 			p = app.nextOrFetch(p)
 		}
 	}
-	style := &bodyColorStyle
+	style := app.Theme().Body
 	if app.HeaderLines%2 == 1 {
 		style = &colorStyle{
-			Cursor: bodyColorStyle.Cursor,
-			Even:   bodyColorStyle.Odd,
-			Odd:    bodyColorStyle.Even,
+			Cursor: style.Cursor,
+			Even:   style.Odd,
+			Odd:    style.Even,
 		}
 	}
 	app.lfCount += lineStyle{
@@ -358,7 +319,7 @@ func (app *Application) draw() int {
 }
 
 func (app *Application) MessageAndGetKey(message string) (string, error) {
-	fmt.Fprintf(app, "%s\r%s%s ", ansi.YELLOW, message, ansi.ERASE_LINE)
+	fmt.Fprintf(app, "%s\r%s%s ", app.Theme().Message, message, ansi.ERASE_LINE)
 	io.WriteString(app, ansi.CURSOR_ON)
 	ch, err := app.GetKey()
 	io.WriteString(app, ansi.CURSOR_OFF)
@@ -375,7 +336,7 @@ func first[T any](value T, _ error) T {
 }
 
 func (app *Application) withSlowOperation(message string) (context.Context, context.CancelFunc) {
-	fmt.Fprint(app.out, "\r", ansi.YELLOW, message, " ", ansi.ERASE_SCRN_AFTER)
+	fmt.Fprint(app.out, "\r", app.Theme().Message, message, " ", ansi.ERASE_SCRN_AFTER)
 	end := animation.Dots.Progress(app.out)
 	ctx, cancel := app.ctrlC.NotifyContext(context.Background())
 	return ctx, func() {
@@ -493,6 +454,18 @@ type Config struct {
 	OutputSep       string
 	SavePath        string
 	ExtEditor       func(string, *Application) (string, error)
+	theme           *Theme
+}
+
+func (cfg *Config) Theme() *Theme {
+	if cfg.theme == nil {
+		return DefaultTheme
+	}
+	return cfg.theme
+}
+
+func (cfg *Config) SetTheme(value *Theme) {
+	cfg.theme = value
 }
 
 func (cfg Config) validate(row *RowPtr, col int, text string) (string, error) {
@@ -583,7 +556,7 @@ func (app *Application) cmdQuit() (*Result, error) {
 			if err != nil {
 				return nil, err
 			}
-			fmt.Fprintf(app.out, "\r%s%s%s", ansi.YELLOW, message, ansi.ERASE_LINE)
+			fmt.Fprintf(app.out, "\r%s%s%s", app.Theme().Message, message, ansi.ERASE_LINE)
 		} else if ch != "n" && ch != "N" {
 			return nil, nil
 		}
@@ -734,7 +707,7 @@ func (cfg *Config) edit(fetch func() (*uncsv.Row, error), out io.Writer) (*Resul
 
 		app.draw()
 
-		io.WriteString(out, ansi.YELLOW)
+		io.WriteString(out, app.Theme().Message)
 		if message != "" {
 			io.WriteString(out, truncate(message, app.screenWidth-1, ""))
 		} else if 0 <= app.cursorRow.lnum && app.cursorRow.lnum < app.Len() {
@@ -768,7 +741,7 @@ func (cfg *Config) edit(fetch func() (*uncsv.Row, error), out io.Writer) (*Resul
 				if app.csvLines.Len() <= allScreenHeight {
 					app.repaint()
 				}
-				io.WriteString(out, "\r"+ansi.YELLOW)
+				io.WriteString(out, "\r"+app.Theme().Message)
 				app.printStatusLine()
 				io.WriteString(out, ansi.RESET)
 				io.WriteString(out, ansi.ERASE_SCRN_AFTER)

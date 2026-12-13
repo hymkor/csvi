@@ -24,6 +24,7 @@ type Options struct {
 	ProtectHeader bool   `flag:"p,Protect the header line"`
 	Title         string `flag:"title,Set title string"`
 	ReverseVideo  bool   `flag:"rv,Enable reverse-video display (invert foreground and background colors)"`
+	Bold          bool   `flag:"bold,Display all text in bold."`
 	OutputSep     string `flag:"ofs,Output separator between cells"`
 	ExtEditor     string `flag:"exteditor,External editor used with Shift+R"`
 	SavePath      string `flag:"o,preset output filename in the save prompt (used with standard input)"`
