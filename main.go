@@ -28,8 +28,7 @@ import (
 )
 
 func (cfg *Config) RevertColor() {
-	theme := cfg.Theme()
-	cfg.SetTheme(theme.Revert())
+	cfg.SetTheme(RevertTheme)
 }
 
 func (cfg *Config) MonoChrome() {
