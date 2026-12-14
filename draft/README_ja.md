@@ -316,6 +316,7 @@ Acknowledgements
 - [gsmitheidw (Graham Smith)](https://github.com/gsmitheidw)
 - [ikawaha (ikawaha)](https://github.com/ikawaha)
 - [Dialga](https://github.com/Dialga)
+- [naoya2k](https://github.com/naoya2k)
 
 Author
 ------
