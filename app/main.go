@@ -94,7 +94,7 @@ func (f *Options) setGlobalColor(cfg *csvi.Config) {
 		cfg.RevertColor()
 	} else if f.Bold {
 		cfg.Bold()
-	} else if noColor := os.Getenv("NO_COLOR"); len(noColor) > 0 {
+	} else if noColor := os.Getenv("NO_COLOR"); len(noColor) > 0 || f.NoColor {
 		cfg.MonoChrome()
 	}
 }
