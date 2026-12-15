@@ -132,6 +132,8 @@ Options
 * `-p` Protect the header line
 * `-readonly` Read Only Mode
 * `-rv` Enable reverse-video display (invert foreground and background colors)
+* `-bold` Display all text in bold.
+* `-no-color` Disable colored output.
 * `-ofs string` String used as the separator between cells in the output
 * `-exteditor string` External editor used with `Shift`+`R`
 * `-o filename` preset output filename in the save prompt (used with standard input)
@@ -322,6 +324,7 @@ Acknowledgements
 - [gsmitheidw (Graham Smith)](https://github.com/gsmitheidw)
 - [ikawaha (ikawaha)](https://github.com/ikawaha)
 - [Dialga](https://github.com/Dialga)
+- [naoya2k](https://github.com/naoya2k)
 
 Author
 ------

@@ -132,6 +132,8 @@ Options
 * `-p` ヘッダー行を保護する
 * `-readonly` 読み取り専用モード
 * `-rv` 反転表示を有効にする（文字色と背景色を反転）
+* `-bold` 全テキストをボールドで表示
+* `-no-color` カラー出力を抑制する
 * `-ofs string` セル間の区切り文字
 * `-exteditor string` `Shift`+`R` で使用する外部エディター
 * `-o filename` 保存時に表示されるファイル名の初期値を指定する（標準入力から読み取った場合）
@@ -315,6 +317,7 @@ Acknowledgements
 - [gsmitheidw (Graham Smith)](https://github.com/gsmitheidw)
 - [ikawaha (ikawaha)](https://github.com/ikawaha)
 - [Dialga](https://github.com/Dialga)
+- [naoya2k](https://github.com/naoya2k)
 
 Author
 ------
