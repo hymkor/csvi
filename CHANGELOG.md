@@ -2,6 +2,10 @@ Changelog
 =========
 ( **English** / [Japanese](CHANGELOG_ja.md) )
 
+v1.27.0
+-------
+Dec 15, 2026
+
 - Changed cell text to be displayed in bold only when `-bold` is specified, as bold text may be difficult to read on some terminals. (#133, #134)
 - Added `-no-color` option to disable colored output. (#135)
 
