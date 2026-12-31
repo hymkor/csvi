@@ -1,6 +1,6 @@
 module github.com/hymkor/csvi
 
-go 1.20
+go 1.25.0
 
 require (
 	github.com/hymkor/go-safewrite v0.4.0
@@ -14,7 +14,7 @@ require (
 	github.com/nyaosorg/go-ttyadapter v0.7.0
 	github.com/nyaosorg/go-windows-dbg v0.1.0
 	github.com/nyaosorg/go-windows-mbcs v0.4.4
-	golang.org/x/text v0.22.0
+	golang.org/x/text v0.39.0
 )
 
 require (
